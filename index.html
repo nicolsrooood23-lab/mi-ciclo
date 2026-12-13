@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff4f2">
+<title>Mi ciclo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --bg:#fff7f5; --card:#ffffff; --line:#f6dcdc; --text:#5a3843; --muted:#a8838c;
+    --pink:#f9d3d6; --pink2:#f6b8be; --coral:#f2998b; --coral2:#ec8576; --peach:#fde4dc;
+    --lilac:#b9a3e8; --lilac2:#9d85dc; --lilacsoft:#ece5fb;
+    --menst:#b9a3e8; --foli:#f6b8be; --ovu:#f2998b; --lut:#f4c7a8;
+    --ok:#7cc6a4; --warn:#f2b45c; --bad:#e8707a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  h1{font-size:24px;margin:6px 2px 14px;font-weight:800;letter-spacing:-.3px}
+  h1 span{color:var(--coral2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;
+    box-shadow:0 4px 18px rgba(236,133,118,.07)}
+  .sec{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:0 0 10px}
+
+  /* Hoy */
+  .today{background:linear-gradient(135deg,#ffe3df 0%,#fbd6e3 55%,#ece0fb 100%);border:0}
+  .today .cd{font-size:15px;color:var(--muted);font-weight:700}
+  .today .ph{font-size:28px;font-weight:800;margin:4px 0 2px}
+  .today .sub{font-size:15px;line-height:1.45}
+  .bar{position:relative;display:flex;height:12px;border-radius:8px;overflow:hidden;margin:16px 0 6px}
+  .bar div{height:100%}
+  .marker{position:absolute;width:4px;height:22px;border-radius:3px;background:var(--text);transform:translateX(-2px)}
+  .barwrap{position:relative}
+  .barlbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700}
+  .next{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .next div{background:rgba(255,255,255,.7);border-radius:16px;padding:10px 12px}
+  .next b{display:block;font-size:18px}
+  .next small{color:var(--muted);font-size:12px;font-weight:700}
+  .empty-msg{font-size:16px;line-height:1.5}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:800;
+    background:var(--coral);color:#fff;margin-top:12px;font-family:inherit}
+  .btn.soft{background:var(--pink);color:var(--text)}
+  .btn.lilac{background:var(--lilac2)}
+  .btn.ghost{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+
+  /* Preguntas */
+  .checkin{background:linear-gradient(135deg,#fff 0%,#fff3f0 100%)}
+  .checkin h2{margin:0 0 2px;font-size:17px}
+  .checkin .q{margin-top:8px}
+  .checkin .lead{color:var(--muted);font-size:14px;margin:0 0 6px}
+  .q{margin-top:14px}
+  .q .qt{font-size:15px;font-weight:800;margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:20px;padding:8px 13px;
+    font-size:14px;font-family:inherit}
+  .chip.on{background:var(--lilac);border-color:var(--lilac);color:#fff;font-weight:700}
+  .thanks{margin-top:12px;font-size:15px;color:var(--coral2);font-weight:800}
+
+  /* Calendario */
+  .month{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .month h2{margin:0;font-size:19px;text-transform:capitalize}
+  .nav{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:22px}
+  .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .dow div{text-align:center;color:var(--muted);font-size:12px;font-weight:800;padding:2px 0 4px}
+  .day{aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:transparent;color:var(--text);
+    font-size:16px;display:flex;align-items:center;justify-content:center;position:relative;padding:0;font-family:inherit}
+  .day.empty{visibility:hidden}
+  .day.fert{background:var(--peach)}
+  .day.ovu{background:var(--coral);color:#fff;font-weight:800}
+  .day.pred{border:2px dashed var(--lilac);color:var(--lilac2);font-weight:800}
+  .day.per{background:var(--lilac);color:#fff;font-weight:800}
+  .day.spot{box-shadow:0 0 0 2px var(--lilac) inset}
+  .day.today{box-shadow:0 0 0 2px var(--text) inset}
+  .day .dot{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--coral2)}
+  .day.per .dot,.day.ovu .dot{background:#fff}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:12px;color:var(--muted);font-weight:700}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+  .hint{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+
+  /* Evaluación */
+  .ev{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .ev:first-of-type{border-top:0}
+  .ev .ic{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:900;font-size:15px}
+  .ev .ic.ok{background:var(--ok)} .ev .ic.warn{background:var(--warn)} .ev .ic.bad{background:var(--bad)} .ev .ic.wait{background:var(--line);color:var(--muted)}
+  .ev b{display:block;font-size:15px;margin-bottom:2px}
+  .ev p{margin:0;font-size:14px;line-height:1.45;color:#7b5a64}
+  .prog{font-size:14px;line-height:1.5;background:var(--lilacsoft);border-radius:14px;padding:10px 12px;margin-bottom:6px}
+  .pat{padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+  .pat:first-of-type{border-top:0}
+  .pat b{font-size:15px}
+  .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:12px;color:#fff;margin-right:6px;vertical-align:1px}
+  .urgent{background:#fff0f1;border:1px solid #f7c9cd;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5}
+  .urgent b{color:var(--bad)}
+  .urgent ul{margin:6px 0 0;padding-left:18px}
+
+  /* Fases */
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+  .tabs button{border:0;border-radius:14px;padding:10px 4px;font-size:12px;font-weight:800;color:var(--text);
+    background:var(--bg);font-family:inherit}
+  .tabs button.sel{color:#fff}
+  .info h3{margin:2px 0 4px;font-size:20px}
+  .info .when{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .info p{margin:0 0 10px;font-size:15px;line-height:1.5}
+  .info h4{margin:14px 0 6px;font-size:14px;color:var(--coral2)}
+  .info ul{margin:0;padding-left:20px}
+  .info li{font-size:15px;line-height:1.5;margin-bottom:3px}
+  .badge{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;color:#fff;margin-bottom:8px}
+
+  #evdet>summary{font-size:16px;align-items:center}
+  #evdet>summary small{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:3px}
+  .backup{font-size:13px;color:var(--muted);text-align:center;margin:6px 10px 0}
+  .backup b{color:var(--coral2)}
+  .more{margin-top:6px}
+  .more>summary{font-size:15px;color:var(--lilac2)}
+  /* Dudas */
+  #faq details{border-top:1px solid var(--line);padding:12px 0}
+  #faq details:first-of-type{border-top:0}
+  summary{font-size:15px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+  summary::after{content:"+";color:var(--coral2);font-size:20px;line-height:1}
+  details[open] summary::after{content:"−"}
+  details p{margin:8px 0 0;font-size:14px;line-height:1.55;color:#7b5a64}
+
+  /* Ajustes */
+  .set{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);gap:10px}
+  .set:first-of-type{border-top:0}
+  .set span{font-size:15px}
+  .set small{display:block;color:var(--muted);font-size:12px}
+  .step{display:flex;align-items:center;gap:8px}
+  .step button{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--bg);
+    font-size:18px;color:var(--text);font-family:inherit}
+  .step b{min-width:30px;text-align:center;font-size:17px}
+  .hist div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+  .hist div:first-child{border-top:0}
+  .hist small{color:var(--muted)}
+  .note{font-size:12px;color:var(--muted);line-height:1.5;text-align:center;margin:8px 10px}
+
+  /* Hoja inferior */
+  .back{position:fixed;inset:0;background:rgba(90,56,67,.35);display:none;z-index:10}
+  .back.open{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:#fff;max-width:560px;margin:0 auto;
+    border-radius:26px 26px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow-y:auto;
+    transform:translateY(105%);visibility:hidden;transition:transform .22s ease}
+  .sheet.open{transform:none;visibility:visible}
+  .sheet h3{margin:0;font-size:20px}
+  .sheet .meta{color:var(--muted);font-size:14px;font-weight:700;margin:4px 0 14px}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .toggle{width:58px;height:34px;border-radius:20px;background:var(--line);border:0;position:relative;flex:0 0 58px}
+  .toggle::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;
+    transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .toggle.on{background:var(--lilac)}
+  .toggle.on::after{left:28px}
+  textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(--bg);color:var(--text);
+    border-radius:14px;padding:10px;font-size:16px;font-family:inherit;resize:vertical;margin-top:14px}
+  .btns{display:flex;gap:10px;margin-top:12px;position:sticky;bottom:-18px;background:#fff;padding:8px 0}
+  .btns button{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:800;font-family:inherit}
+  .ok{background:var(--coral);color:#fff}
+  .cancel{background:var(--bg);color:var(--text)}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--text);color:#fff;
+    padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;z-index:20;
+    pointer-events:none;width:max-content;max-width:90%;text-align:center}
+  .toast.show{opacity:.95}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mi <span>ciclo</span></h1>
+
+  <div class="card today" id="today"></div>
+
+  <div class="card checkin" id="checkin"></div>
+
+  <div class="card">
+    <div class="month">
+      <button class="nav" id="prev" aria-label="Mes anterior">‹</button>
+      <h2 id="mtitle"></h2>
+      <button class="nav" id="next" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="dow"><div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i style="background:var(--lilac)"></i>Periodo</span>
+      <span><i style="border:2px dashed var(--lilac)"></i>Periodo previsto</span>
+      <span><i style="background:var(--peach)"></i>Días fértiles</span>
+      <span><i style="background:var(--coral)"></i>Ovulación</span>
+      <span><i style="box-shadow:0 0 0 2px var(--lilac) inset"></i>Manchado</span>
+    </div>
+    <div class="hint">Toca un día para marcar el periodo, responder preguntas o añadir una nota</div>
+  </div>
+
+  <div class="card" id="evalcard">
+    <details id="evdet"><summary id="evsum"></summary>
+      <div id="eval" style="margin-top:12px"></div>
+      <div class="sec" style="margin-top:16px">Lo que sueles sentir</div>
+      <div id="patterns"></div>
+      <div class="sec" style="margin-top:16px">Dudas frecuentes</div>
+      <div id="faq"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="sec">Las fases de tu ciclo</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="info" id="info"></div>
+  </div>
+
+
+  <div class="card">
+    <div class="sec">Mis datos</div>
+    <div class="set">
+      <span>Duración del ciclo<small id="cyclesrc"></small></span>
+      <div class="step"><button data-k="cycle" data-d="-1">−</button><b id="vcycle"></b><button data-k="cycle" data-d="1">+</button></div>
+    </div>
+    <div class="set">
+      <span>Días de periodo<small id="persrc"></small></span>
+      <div class="step"><button data-k="period" data-d="-1">−</button><b id="vperiod"></b><button data-k="period" data-d="1">+</button></div>
+    </div>
+    <div class="sec" style="margin-top:16px">Periodos registrados</div>
+    <div class="hist" id="hist"></div>
+    <button class="btn ghost" id="imp">Recuperar datos de una copia</button>
+    <input type="file" id="impfile" accept=".html,.htm,text/html" hidden>
+  </div>
+
+  <div class="backup" id="backup"></div>
+  <button class="btn lilac" id="share">Compartir archivo por WhatsApp</button>
+  <p class="note">Todo se guarda solo en este móvil. Los cálculos y la evaluación son orientativos, según lo que registras;
+    no sustituyen a una ginecóloga ni sirven como método anticonceptivo.</p>
+</div>
+
+<div class="back" id="back"></div>
+<div class="sheet" id="sheet">
+  <h3 id="stitle"></h3>
+  <div class="meta" id="smeta"></div>
+  <div class="row"><span>Tengo el periodo este día</span><button class="toggle" id="stog" aria-label="Periodo"></button></div>
+  <button class="btn soft" id="sstart" style="margin:0 0 4px">Empezó mi periodo este día</button>
+  <details class="more" id="smore"><summary>Responder preguntas de este día</summary><div id="sqs"></div></details>
+  <textarea id="snote" placeholder="Nota (cualquier cosa que quieras recordar)"></textarea>
+  <div class="btns"><button class="cancel" id="scancel">Cancelar</button><button class="ok" id="sok">Guardar</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="datos" type="application/json">{"saved":0,"cycle":28,"period":5,"days":{}}</script>
+<script>
+(function(){
+  const SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const KEY = "miCiclo_v1";
+  const MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const WD=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  const $=id=>document.getElementById(id);
+
+  // ================= Datos =================
+  let seed={saved:0,cycle:28,period:5,days:{}};
+  try{ seed=JSON.parse($("datos").textContent); }catch(e){}
+  function load(){
+    let local=null;
+    try{ const s=localStorage.getItem(KEY); if(s) local=JSON.parse(s); }catch(e){}
+    if(local && (local.saved||0)>=(seed.saved||0)) return local;
+    return JSON.parse(JSON.stringify(seed));
+  }
+  let data=load();
+  data.days=data.days||{}; data.cycle=data.cycle||28; data.period=data.period||5;
+  function save(){ data.saved=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} }
+  // Pedir al navegador que no borre estos datos por falta de espacio
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+  // ================= Fechas =================
+  const mk=(y,m,d)=>new Date(y,m,d,12);
+  const key=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+  const parse=k=>{const [y,m,d]=k.split("-").map(Number); return mk(y,m-1,d);};
+  const add=(dt,n)=>mk(dt.getFullYear(),dt.getMonth(),dt.getDate()+n);
+  const diff=(a,b)=>Math.round((b-a)/864e5);
+  const today=(()=>{const n=new Date(); return mk(n.getFullYear(),n.getMonth(),n.getDate());})();
+  const TK=key(today);
+  const fmt=dt=>dt.getDate()+" "+MONTHS[dt.getMonth()].slice(0,3);
+  const fmtL=dt=>WD[dt.getDay()]+" "+dt.getDate()+" de "+MONTHS[dt.getMonth()];
+
+  // ================= Preguntas =================
+  const QS={
+    flow:{q:"¿Has tenido sangrado?",opts:["Nada","Manchado","Ligero","Medio","Abundante","Muy abundante (cambio cada hora)"]},
+    pain:{q:"¿Tienes dolor o cólicos?",opts:["Nada","Leve","Moderado","Fuerte: no me deja hacer mis cosas"]},
+    clots:{q:"¿Has visto coágulos?",opts:["No","Pequeños","Grandes (más que una moneda)"]},
+    mood:{q:"¿Cómo está tu ánimo?",multi:1,opts:["Feliz","Tranquila","Sensible","Irritable","Triste","Ansiosa"]},
+    energy:{q:"¿Qué tal tu energía?",opts:["Mucha","Normal","Poca","Agotada"]},
+    body:{q:"¿Notas algo en el cuerpo?",multi:1,opts:["Nada","Hinchazón","Pechos sensibles","Dolor de cabeza","Granitos","Dolor de espalda","Náuseas"]},
+    crav:{q:"¿Tienes antojos o más hambre?",opts:["No","Un poco","Mucho"]},
+    disc:{q:"¿Cómo es tu flujo vaginal?",opts:["Casi nada","Cremoso o blanco","Transparente y elástico","Mal olor, picor o color raro"]},
+    sleep:{q:"¿Cómo dormiste?",opts:["Bien","Regular","Mal"]},
+    libido:{q:"¿Cómo está tu deseo sexual?",opts:["Bajo","Normal","Alto"]}
+  };
+  const ALLQ=["flow","pain","clots","mood","energy","body","crav","disc","sleep","libido"];
+
+  function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  // Una pregunta al día, elegida al azar (siempre la misma para ese día). Con la regla: sangrado y luego dolor.
+  function dailyQs(k,inPeriod){
+    const q=(data.days[k]||{}).q||{};
+    if(inPeriod){
+      if(q.flow===undefined) return ["flow"];
+      if(q.flow>=2 && q.pain===undefined) return ["pain"];
+      if(q.flow>=4 && q.clots===undefined && q.pain!==undefined) return ["clots"];
+      return [];
+    }
+    const pool=["mood","energy","body","crav","disc","sleep","libido","mood","energy","body"];
+    return [pool[hash(k)%pool.length]].filter(id=>q[id]===undefined);
+  }
+  function dailyAll(k,inPeriod){ // lo que se ha preguntado hoy (para mostrar el "gracias")
+    const q=(data.days[k]||{}).q||{};
+    return Object.keys(q).length>0;
+  }
+
+  function renderQs(box,obj,list,onChange){
+    box.innerHTML="";
+    list.forEach(id=>{
+      const Q=QS[id], d=document.createElement("div"); d.className="q";
+      d.innerHTML='<div class="qt">'+Q.q+'</div><div class="chips"></div>';
+      const ch=d.querySelector(".chips");
+      Q.opts.forEach((o,i)=>{
+        const b=document.createElement("button"); b.className="chip"; b.textContent=o;
+        const v=obj[id];
+        if(Q.multi ? (Array.isArray(v)&&v.indexOf(i)>=0) : v===i) b.classList.add("on");
+        b.onclick=()=>{
+          if(Q.multi){
+            let a=Array.isArray(obj[id])?obj[id].slice():[];
+            if(id==="body"&&i===0) a=a.indexOf(0)>=0?[]:[0];
+            else { a=a.filter(x=>!(id==="body"&&x===0)); a=a.indexOf(i)>=0?a.filter(x=>x!==i):a.concat(i); }
+            if(a.length) obj[id]=a; else delete obj[id];
+          } else { if(obj[id]===i) delete obj[id]; else obj[id]=i; }
+          onChange(id);
+        };
+        ch.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+  }
+
+  // ================= Cálculos del ciclo =================
+  function cleanDay(k){ const e=data.days[k]; if(e && !e.p && !e.n && !(e.q&&Object.keys(e.q).length)) delete data.days[k]; }
+  // Periodos = días marcados seguidos. Un sangrado corto pocos días después de otro periodo cuenta como "entre reglas".
+  function analyse(){
+    const ks=Object.keys(data.days).filter(k=>data.days[k].p).sort();
+    const raw=[];
+    ks.forEach(k=>{ const dt=parse(k), last=raw[raw.length-1];
+      if(last && diff(last.end,dt)<=2) last.end=dt; else raw.push({start:dt,end:dt}); });
+    const runs=[], between=[];
+    raw.forEach(r=>{
+      const prev=runs[runs.length-1];
+      if(prev && diff(prev.start,r.start)<15 && diff(r.start,r.end)<=2) between.push(r); else runs.push(r);
+    });
+    return {runs,between};
+  }
+  function stats(){
+    const {runs,between}=analyse();
+    const gaps=[];
+    for(let i=1;i<runs.length;i++){ const g=diff(runs[i-1].start,runs[i].start); if(g>=15&&g<=90) gaps.push(g); }
+    const done=runs.filter((r,i)=>i<runs.length-1 || diff(r.end,today)>1);
+    const lens=done.map(r=>diff(r.start,r.end)+1);
+    const avg=a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length);
+    const okGaps=gaps.filter(g=>g>=18&&g<=50), okLens=lens.filter(l=>l>=2&&l<=10);
+    const autoCycle=okGaps.length>=1&&!data.manualCycle, autoPer=okLens.length>=1&&!data.manualPeriod;
+    return {runs,between,gaps,lens,
+      cycle:autoCycle?avg(okGaps.slice(-6)):data.cycle,
+      period:autoPer?avg(okLens.slice(-6)):data.period, autoCycle, autoPer};
+  }
+  function phaseOf(cd,per,ovuDay){
+    if(cd<=per) return "menstrual";
+    if(cd<ovuDay-1) return "folicular";
+    if(cd<=ovuDay+1) return "ovulatoria";
+    return "lutea";
+  }
+  function buildMap(st){
+    const map={};
+    if(!st.runs.length) return map;
+    const starts=st.runs.map(r=>r.start);
+    const last=starts[starts.length-1];
+    const future=[]; for(let i=1;i<=14;i++) future.push(add(last,st.cycle*i));
+    // si el periodo actual ya se retrasó, no pintamos previsiones pasadas
+    const all=starts.concat(future.filter(f=>diff(today,f)>=0||diff(last,f)<=st.cycle));
+    for(let i=0;i<all.length;i++){
+      const s=all[i], nxt=all[i+1]||add(s,st.cycle), len=diff(s,nxt), fut=i>=starts.length;
+      const ovu=add(nxt,-14);
+      for(let d=0; d<len; d++){
+        const dt=add(s,d), k=key(dt), m=map[k]={cd:d+1,len,start:s};
+        if(fut && d<st.period) m.pred=1;
+        const od=diff(ovu,dt);
+        if(od===0) m.ovu=1; else if(od>=-5&&od<=1) m.fert=1;
+        m.phase=phaseOf(d+1,st.period,diff(s,ovu)+1);
+      }
+    }
+    return map;
+  }
+
+  // ================= Fases =================
+  const PH={
+    menstrual:{name:"Menstrual",color:"var(--menst)",when:"Del día 1 a ~5 del ciclo",
+      intro:"Empieza el ciclo. Como no hubo embarazo, bajan el estrógeno y la progesterona y el útero suelta su capa interna (el endometrio): eso es el sangrado.",
+      feel:["Puedes sentir menos energía y más ganas de estar tranquila","Cólicos, dolor de espalda baja o de cabeza","Hinchazón o sensibilidad, sobre todo los primeros días","Al ir acabando, el ánimo suele empezar a mejorar"],
+      tips:["Calor en la tripa y descanso cuando lo necesites","Agua y comidas con hierro: legumbres, carne, espinacas","Movimiento suave: caminar, estiramientos, yoga","No te exijas de más: es normal ir a otro ritmo"]},
+    folicular:{name:"Folicular",color:"var(--foli)",when:"Después del periodo hasta antes de ovular (~día 6 a 12)",
+      intro:"El cerebro manda la hormona FSH para que maduren folículos en el ovario. El estrógeno va subiendo y el útero vuelve a preparar su capa. (Técnicamente esta fase empieza el día 1, junto con la regla.)",
+      feel:["Suele subir la energía y el buen humor","Más ganas de hacer planes, aprender y empezar cosas","Piel y pelo suelen estar mejor","Más tolerancia al ejercicio intenso"],
+      tips:["Buen momento para proyectos nuevos o tareas difíciles","Aprovecha para entrenar más fuerte si te apetece","Prueba cosas nuevas: comidas, actividades, planes"]},
+    ovulatoria:{name:"Ovulatoria",color:"var(--ovu)",when:"Unos 14 días antes del siguiente periodo (día ~14 en un ciclo de 28)",
+      intro:"El estrógeno llega a su máximo y provoca un pico de la hormona LH, que hace que el ovario suelte un óvulo. Son los días más fértiles del ciclo.",
+      feel:["Energía alta, más sociable y segura de ti","Más deseo sexual","Flujo transparente y elástico, como clara de huevo","A veces un pinchazo leve en un lado de la tripa"],
+      tips:["Si no buscas embarazo, ojo: son los días de más riesgo","Buen momento para conversaciones importantes o eventos","Hidrátate bien"]},
+    lutea:{name:"Lútea",color:"var(--lut)",when:"Desde después de ovular hasta el siguiente periodo (~día 15 a 28)",
+      intro:"Lo que queda del folículo (el cuerpo lúteo) fabrica progesterona para preparar el útero. Si no hay embarazo, al final de esta fase las hormonas bajan y llega la siguiente regla.",
+      feel:["Al principio te puedes sentir tranquila y estable","Al final: síndrome premenstrual (más sensible, irritable o triste)","Hinchazón, pechos sensibles, granitos","Más hambre y antojos de dulce o salado"],
+      tips:["Baja un poco el ritmo los últimos días","Comidas regulares; chocolate negro, frutos secos y plátano ayudan","Dormir bien y ejercicio moderado mejoran los síntomas","Ten a mano lo que necesites para la próxima regla"]}
+  };
+  const ORDER=["menstrual","folicular","ovulatoria","lutea"];
+  let selPhase=null, userPicked=false;
+
+  // ================= Pintar =================
+  let view=mk(today.getFullYear(),today.getMonth(),1);
+  let ST=null, MAP={};
+  function render(){
+    ST=stats(); MAP=buildMap(ST);
+    renderToday(); renderCheckin(); renderCal(); renderEval(); renderPatterns(); renderInfo(); renderSettings();
+  }
+
+  function currentInfo(){
+    if(!ST.runs.length) return null;
+    const last=ST.runs[ST.runs.length-1].start, cd=diff(last,today)+1;
+    if(cd<1) return null;
+    const late=cd>ST.cycle, m=MAP[TK];
+    return {cd,late,lateBy:cd-ST.cycle,phase:late?"lutea":(m?m.phase:"lutea"),last};
+  }
+
+  function renderToday(){
+    const box=$("today"), c=currentInfo();
+    if(!ST.runs.length){
+      box.innerHTML='<div class="ph">¡Hola! 🌸</div><p class="empty-msg">Para empezar, toca en el calendario el día en que <b>empezó tu último periodo</b>. Con eso calculo tu fase, tus próximos periodos y tus días fértiles. Si recuerdas los anteriores, márcalos también: cuantos más, mejor te conozco.</p>';
+      return;
+    }
+    if(!c){ box.innerHTML='<p class="empty-msg">Has marcado un periodo en el futuro. Revisa las fechas en el calendario.</p>'; return; }
+    if(!userPicked) selPhase=c.phase;
+    const P=PH[c.phase];
+    let nextStart=null; for(let d=1; d<120; d++){ const dt=add(today,d), mm=MAP[key(dt)]; if(mm&&mm.cd===1){ nextStart=dt; break; } }
+    let ovuNext=null; for(let d=0; d<60; d++){ const dt=add(today,d), mm=MAP[key(dt)]; if(mm&&mm.ovu){ ovuNext=dt; break; } }
+    const SUB={menstrual:"Días de regla: date permiso para descansar más.",folicular:"La energía y el ánimo suelen ir subiendo.",
+      ovulatoria:"Estás en tus días más fértiles.",lutea:c.cd>ST.cycle-7?"Se acerca la regla: puedes notar síntomas premenstruales.":"Etapa de calma: la progesterona está alta."};
+    let h='<div class="cd">Día '+c.cd+' de tu ciclo</div><div class="ph">Fase '+P.name.toLowerCase()+'</div>';
+    h+='<div class="sub">'+(c.late?'Tu periodo se está retrasando <b>'+c.lateBy+' día'+(c.lateBy>1?'s':'')+'</b> respecto a lo previsto.':SUB[c.phase])+'</div>';
+    const ovuDay=ST.cycle-13, per=ST.period, L=ST.cycle;
+    const seg=[["menstrual",per],["folicular",Math.max(ovuDay-2-per,0)],["ovulatoria",3],["lutea",Math.max(L-(ovuDay+1),0)]];
+    const tot=seg.reduce((s,x)=>s+x[1],0);
+    h+='<div class="barwrap"><div class="bar">'+seg.map(s=>'<div style="width:'+(s[1]/tot*100)+'%;background:'+PH[s[0]].color+'"></div>').join("")+'</div>';
+    h+='<div class="marker" style="left:'+Math.min((c.cd-0.5)/tot*100,100)+'%;top:-5px"></div></div>';
+    h+='<div class="barlbl"><span>Día 1</span><span>Día '+L+'</span></div><div class="next">';
+    h+='<div><small>Próximo periodo</small><b>'+(c.late?'Retrasado':(nextStart?fmt(nextStart):'—'))+'</b><small>'+(nextStart&&!c.late?'en '+diff(today,nextStart)+' días':'')+'</small></div>';
+    h+='<div><small>Próxima ovulación</small><b>'+(ovuNext?fmt(ovuNext):'—')+'</b><small>'+(ovuNext?(diff(today,ovuNext)===0?'hoy':'en '+diff(today,ovuNext)+' días'):'')+'</small></div></div>';
+    box.innerHTML=h;
+  }
+
+  function renderCheckin(){
+    const box=$("checkin");
+    const e=data.days[TK]||{}, q=Object.assign({},e.q||{});
+    const inPer=!!(e.p || (MAP[TK]&&(MAP[TK].pred||MAP[TK].phase==="menstrual")));
+    const list=dailyQs(TK,inPer);
+    if(!list.length){
+      if(dailyAll(TK,inPer)){ box.style.display=""; box.innerHTML='<div class="thanks" style="margin:0">Gracias, lo he guardado 💜 Mañana te pregunto otra cosa.</div>'; }
+      else box.style.display="none";
+      return;
+    }
+    box.style.display="";
+    box.innerHTML='<h2>Pregunta del día</h2><div id="cq"></div>';
+    const multi=QS[list[0]].multi;
+    const draw=()=>renderQs($("cq"),q,list,(id)=>{
+      const d=data.days[TK]=data.days[TK]||{};
+      d.q=q;
+      if(id==="flow"&&q.flow>=2&&!d.p){ d.p=1; toast("He marcado hoy como día de periodo"); }
+      cleanDay(TK); save();
+      if(multi){ draw(); } else setTimeout(render,250);
+    });
+    draw();
+    if(multi){ const b=document.createElement("button"); b.className="btn soft"; b.textContent="Listo";
+      b.onclick=()=>{ if(q[list[0]]===undefined){ q[list[0]]=[]; const d=data.days[TK]=data.days[TK]||{}; d.q=q; save(); } render(); };
+      box.appendChild(b); }
+  }
+
+  function renderCal(){
+    const y=view.getFullYear(), mo=view.getMonth();
+    $("mtitle").textContent=MONTHS[mo]+" "+y;
+    const g=$("grid"); g.innerHTML="";
+    const first=(mk(y,mo,1).getDay()+6)%7, n=new Date(y,mo+1,0).getDate();
+    for(let i=0;i<first;i++){ const e=document.createElement("div"); e.className="day empty"; g.appendChild(e); }
+    for(let d=1; d<=n; d++){
+      const dt=mk(y,mo,d), k=key(dt), e=data.days[k]||{}, m=MAP[k]||{};
+      const b=document.createElement("button");
+      let c="day";
+      if(e.p) c+=" per"; else if(m.pred) c+=" pred"; else if(m.ovu) c+=" ovu"; else if(m.fert) c+=" fert";
+      if(!e.p && e.q && e.q.flow===1) c+=" spot";
+      if(k===TK) c+=" today";
+      b.className=c;
+      const has=e.n || (e.q&&Object.keys(e.q).length);
+      b.innerHTML=d+(has?'<span class="dot"></span>':"");
+      b.onclick=()=>openSheet(k);
+      g.appendChild(b);
+    }
+  }
+
+  // ================= Evaluación =================
+  function periodDays(r){ const out=[]; for(let d=0; d<=diff(r.start,r.end); d++){ const k=key(add(r.start,d)); out.push(data.days[k]||{}); } return out; }
+  function renderEval(){
+    const box=$("eval"), items=[];
+    const {runs,between,gaps,lens}=ST;
+    const add_=(lvl,t,p)=>items.push({lvl,t,p});
+    const nCycles=gaps.length;
+
+    // 1. Duración del ciclo
+    if(nCycles<1) add_("wait","Duración del ciclo","Necesito al menos 2 periodos marcados para calcularla.");
+    else{
+      const out=gaps.filter(g=>g<21||g>35), avg=Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length);
+      if(!out.length) add_("ok","Duración del ciclo: "+avg+" días de media","Está dentro de lo normal (entre 21 y 35 días).");
+      else add_(out.length>=2?"bad":"warn","Duración del ciclo fuera de lo habitual",
+        "Has tenido "+out.length+" ciclo"+(out.length>1?"s":"")+" de "+out.join(", ")+" días. Lo normal es entre 21 y 35. "+
+        (out.length>=2?"Como se repite, conviene comentarlo con tu ginecóloga.":"Una vez puede pasar por estrés, viajes o enfermedad; vigila si se repite."));
+    }
+    // 2. Regularidad
+    if(gaps.length>=3){
+      const v=Math.max(...gaps)-Math.min(...gaps);
+      if(v<=8) add_("ok","Ciclos regulares","Entre tu ciclo más corto y el más largo hay "+v+" días de diferencia. Hasta 7–9 días es normal.");
+      else add_("warn","Ciclos irregulares","Entre tu ciclo más corto y el más largo hay "+v+" días de diferencia (lo normal es hasta 7–9). Si sigue así varios meses, coméntalo en tu próxima revisión.");
+    } else add_("wait","Regularidad","Con 4 periodos marcados podré decirte si tus ciclos son regulares.");
+    // 3. Duración de la regla
+    if(lens.length){
+      const long=lens.filter(l=>l>7), avg=Math.round(lens.reduce((a,b)=>a+b,0)/lens.length);
+      if(!long.length) add_("ok","Tu regla dura "+avg+" días de media","Lo normal es entre 2 y 7 días.");
+      else add_(long.length>=2?"bad":"warn","Reglas largas","Has tenido "+long.length+" regla"+(long.length>1?"s":"")+" de más de 7 días. "+(long.length>=2?"Conviene consultarlo: puede causar anemia y tiene causas que se pueden tratar.":"Si se repite, consúltalo."));
+    }
+    // 4. Cantidad y coágulos
+    let heavyP=0, clotP=0, painP=0, flowAnswered=false, painAnswered=false;
+    runs.forEach(r=>{
+      const ds=periodDays(r);
+      const vh=ds.filter(d=>d.q&&d.q.flow===5).length, cl=ds.filter(d=>d.q&&d.q.clots===2).length, pn=ds.filter(d=>d.q&&d.q.pain===3).length;
+      if(ds.some(d=>d.q&&d.q.flow!==undefined)) flowAnswered=true;
+      if(ds.some(d=>d.q&&d.q.pain!==undefined)) painAnswered=true;
+      if(vh>=2) heavyP++; if(cl>=1) clotP++; if(pn>=1) painP++;
+    });
+    if(!flowAnswered) add_("wait","Cantidad de sangrado","Responde «¿Has tenido sangrado?» en tus días de regla y te diré si es normal.");
+    else if(heavyP||clotP) add_(heavyP>=2||clotP>=2?"bad":"warn","Sangrado abundante",
+      (heavyP?"En "+heavyP+" regla"+(heavyP>1?"s":"")+" has tenido 2 o más días de sangrado muy abundante. ":"")+(clotP?"Has visto coágulos grandes en "+clotP+" regla"+(clotP>1?"s":"")+". ":"")+
+      "Cambiar la compresa cada hora o tener coágulos grandes a menudo no es normal: coméntalo con tu ginecóloga.");
+    else add_("ok","Cantidad de sangrado","Lo que has registrado está dentro de lo normal.");
+    // 5. Dolor
+    if(!painAnswered) add_("wait","Dolor de regla","Responde «¿Tienes dolor?» en tus días de regla para evaluarlo.");
+    else if(painP>=2) add_("bad","Dolor fuerte que se repite","En "+painP+" reglas has tenido dolor que no te deja hacer tus cosas. Algo de dolor es normal, pero no tanto: consúltalo, porque puede tener causas que conviene revisar (como la endometriosis) y tiene tratamiento.");
+    else if(painP===1) add_("warn","Dolor fuerte en una regla","Una vez has tenido dolor que no te dejaba hacer tus cosas. Si vuelve a pasar, consúltalo.");
+    else add_("ok","Dolor de regla","El dolor que has registrado es el habitual (leve o moderado).");
+    // 6. Sangrado entre reglas
+    const spots=Object.keys(data.days).filter(k=>{ const e=data.days[k]; if(!e.q||e.q.flow!==1||e.p) return false;
+      const dt=parse(k); return !runs.some(r=>diff(r.start,dt)>=-2&&diff(r.end,dt)<=2); }).length+between.length;
+    if(spots>=2) add_("warn","Sangrado entre reglas","Has registrado "+spots+" días de manchado o sangrado fuera de la regla. Un manchado leve al ovular puede ser normal, pero si se repite, coméntalo.");
+    else if(spots===1) add_("ok","Un manchado fuera de la regla","Una vez suele no ser importante (por ejemplo, al ovular). Si se repite, aparecerá aquí.");
+    // 7. Flujo raro
+    const odd=Object.keys(data.days).filter(k=>diff(parse(k),today)<=30&&data.days[k].q&&data.days[k].q.disc===3).length;
+    if(odd) add_("warn","Flujo con mal olor, picor o color raro","Lo has notado "+odd+" día"+(odd>1?"s":"")+" este último mes. Puede ser una infección fácil de tratar: si dura más de unos días, ve a consulta.");
+    // 8. Ánimo antes de la regla
+    let moodCycles=0;
+    runs.forEach((r,i)=>{ if(i===0) return; let n=0;
+      for(let d=1; d<=7; d++){ const e=data.days[key(add(r.start,-d))]; if(e&&e.q&&Array.isArray(e.q.mood)&&e.q.mood.some(x=>x>=3)) n++; }
+      if(n>=3) moodCycles++; });
+    if(moodCycles>=2) add_("warn","Ánimo bajo antes de la regla","En "+moodCycles+" ciclos has estado irritable, triste o ansiosa varios días antes de la regla. Es frecuente, pero si te afecta mucho en tu vida o en tus relaciones, coméntalo: hay tratamiento.");
+    // 9. Retraso
+    const c=currentInfo();
+    if(c&&c.late){
+      if(c.cd>90) add_("bad","Llevas más de 3 meses sin regla","Consulta con tu ginecóloga.");
+      else if(c.lateBy>=7) add_("warn","Regla retrasada "+c.lateBy+" días","Si existe la posibilidad de embarazo, hazte un test. Si no, el estrés, los cambios de peso o el deporte intenso pueden retrasarla; si pasa de 3 meses, consulta.");
+    }
+
+    const prog='<div class="prog" style="display:none">Llevas <b>'+runs.length+'</b> periodo'+(runs.length!==1?'s':'')+' registrado'+(runs.length!==1?'s':'')+' y <b>'+Object.keys(data.days).filter(k=>data.days[k].q&&Object.keys(data.days[k].q).length).length+'</b> días con respuestas. '+
+      (runs.length<3?'A partir de 3 ciclos la evaluación es más fiable.':'Cuantos más meses registres, más fiable será.')+'</div>';
+    const ic={ok:"✓",warn:"!",bad:"!",wait:"…"};
+    const nb=items.filter(i=>i.lvl==="bad").length, nw=items.filter(i=>i.lvl==="warn").length, nok=items.filter(i=>i.lvl==="ok").length;
+    $("evsum").innerHTML="<div>"+(nb?"🔴 ":nw?"🟠 ":nok?"🟢 ":"🌱 ")+"Mi evaluación<small>"+
+      (nb?nb+" cosa"+(nb>1?"s":"")+" para consultar con tu ginecóloga":nw?nw+" cosa"+(nw>1?"s":"")+" a vigilar":nok?"Todo lo registrado parece normal":"Se irá completando con el tiempo")+" · toca para ver</small></div>";
+    box.innerHTML=prog+items.map(i=>'<div class="ev"><div class="ic '+i.lvl+'">'+ic[i.lvl]+'</div><div><b>'+i.t+'</b><p>'+i.p+'</p></div></div>').join("")+
+      '<div class="urgent"><b>Ve a urgencias si tienes:</b><ul><li>Sangrado que empapa una compresa cada hora durante más de 2 horas</li><li>Mareos o desmayos con el sangrado</li><li>Dolor muy fuerte y repentino en la tripa</li><li>Fiebre con dolor en la parte baja de la tripa</li><li>Sangrado o dolor fuerte con un test de embarazo positivo</li></ul></div>';
+  }
+
+  // ================= Patrones =================
+  function renderPatterns(){
+    const box=$("patterns");
+    const byPh={menstrual:{},folicular:{},ovulatoria:{},lutea:{}}, cnt={menstrual:0,folicular:0,ovulatoria:0,lutea:0};
+    const energy={menstrual:[],folicular:[],ovulatoria:[],lutea:[]};
+    Object.keys(data.days).forEach(k=>{
+      const e=data.days[k], m=MAP[k]; if(!e.q||!m||m.pred) return;
+      const ph=m.phase, q=e.q; cnt[ph]++;
+      const inc=t=>byPh[ph][t]=(byPh[ph][t]||0)+1;
+      if(Array.isArray(q.mood)) q.mood.forEach(i=>inc(QS.mood.opts[i].toLowerCase()));
+      if(Array.isArray(q.body)) q.body.forEach(i=>{ if(i>0) inc(QS.body.opts[i].toLowerCase()); });
+      if(q.pain>=2) inc("dolor "+(q.pain===3?"fuerte":"moderado"));
+      if(q.crav>=1) inc("antojos");
+      if(q.sleep===2) inc("dormir mal");
+      if(q.libido===2) inc("más deseo");
+      if(q.energy!==undefined) energy[ph].push(q.energy);
+    });
+    // Antes de la regla
+    const pre={}; let preN=0;
+    ST.runs.forEach((r,i)=>{ if(i===0) return; let any=false;
+      for(let d=1; d<=5; d++){ const e=data.days[key(add(r.start,-d))]; if(!e||!e.q) continue; any=true;
+        const q=e.q; if(Array.isArray(q.body)) q.body.forEach(x=>{ if(x>0){ const t=QS.body.opts[x].toLowerCase(); pre[t]=(pre[t]||0)+1; } });
+        if(Array.isArray(q.mood)) q.mood.filter(x=>x>=2).forEach(x=>{ const t=QS.mood.opts[x].toLowerCase(); pre[t]=(pre[t]||0)+1; }); }
+      if(any) preN++; });
+    const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    const EN=["mucha","normal","poca","agotada"];
+    let h="";
+    const total=ORDER.reduce((s,p)=>s+cnt[p],0);
+    if(total<5){ box.innerHTML='<p class="prog">Cuando respondas las preguntas de unos cuantos días, aquí verás qué sueles sentir en cada fase y qué notas antes de que te baje la regla.</p>'; return; }
+    if(preN>=2&&Object.keys(pre).length) h+='<div class="pat"><b>Antes de que te baje la regla</b> sueles notar: '+top(pre).map(x=>x[0]).join(", ")+'.</div>';
+    ORDER.forEach(p=>{
+      if(cnt[p]<2) return;
+      const t=top(byPh[p]);
+      let en=""; if(energy[p].length>=2){ const a=energy[p].reduce((s,x)=>s+x,0)/energy[p].length; en=" Energía: <b>"+EN[Math.round(a)]+"</b>."; }
+      h+='<div class="pat"><span class="tag" style="background:'+PH[p].color+'">'+PH[p].name+'</span>'+(t.length?'Sueles sentir: '+t.map(x=>x[0]+" ("+x[1]+")").join(", ")+'.':'Sin síntomas destacados.')+en+'</div>';
+    });
+    box.innerHTML=h||'<p class="prog">Sigue respondiendo unos días más para ver tus patrones.</p>';
+  }
+
+  function renderInfo(){
+    if(!selPhase) selPhase="menstrual";
+    $("tabs").innerHTML=ORDER.map(p=>'<button data-p="'+p+'" class="'+(p===selPhase?'sel':'')+'" style="'+(p===selPhase?'background:'+PH[p].color:'')+'">'+PH[p].name+'</button>').join("");
+    $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ selPhase=b.dataset.p; userPicked=true; renderInfo(); });
+    const P=PH[selPhase], c=currentInfo();
+    $("info").innerHTML=(c&&c.phase===selPhase?'<span class="badge" style="background:'+P.color+'">Estás en esta fase</span>':'')+
+      '<h3>Fase '+P.name.toLowerCase()+'</h3><div class="when">'+P.when+'</div><p>'+P.intro+'</p>'+
+      '<h4>Cómo te puedes sentir</h4><ul>'+P.feel.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+      '<h4>Qué te puede ayudar</h4><ul>'+P.tips.map(x=>'<li>'+x+'</li>').join("")+'</ul>';
+  }
+
+  const FAQ=[
+    ["¿Es normal que cada regla sea distinta?","Sí. Es normal que la duración del ciclo cambie unos días de un mes a otro y que unas reglas sean más abundantes o dolorosas que otras. El estrés, dormir poco, viajar, enfermar o cambiar de peso influyen. Lo importante es fijarse en lo que se repite, y para eso sirve registrar."],
+    ["¿Cuánto sangrado es normal?","En toda la regla se suelen perder entre 30 y 80 ml (unas cucharadas). Es demasiado si tienes que cambiar la compresa o el tampón cada hora durante varias horas seguidas, si te tienes que levantar por la noche a cambiarte o si ves coágulos más grandes que una moneda a menudo."],
+    ["¿Cuánto dolor es normal?","Un dolor que se calma con calor o con un analgésico normal y te deja hacer tu vida es habitual. No es normal un dolor que te obliga a faltar a clase o al trabajo, que no se calma con pastillas, que va a más con los años o que también aparece al tener relaciones o al ir al baño."],
+    ["¿Es normal manchar entre reglas?","Un manchado leve a mitad del ciclo (al ovular) o los primeros meses con un anticonceptivo puede ser normal. Si se repite, aparece después de las relaciones o es abundante, hay que consultarlo."],
+    ["Mi regla se retrasa, ¿qué hago?","Si has tenido relaciones sin protección, lo primero es hacerte un test de embarazo (mejor con la orina de la mañana y desde el día en que debía bajarte). Si sale negativo y no baja, el estrés, las dietas, el deporte intenso o algún problema hormonal pueden ser la causa. Si pasan 3 meses sin regla, consulta."],
+    ["¿Cómo debe ser el flujo vaginal?","Cambia durante el ciclo: casi nada después de la regla, cremoso o blanco después, y transparente y elástico, como clara de huevo, cerca de la ovulación. No es normal si huele mal, pica, escuece o es verde, amarillo o gris: puede ser una infección y se trata fácil."],
+    ["¿Qué es el síndrome premenstrual?","Son los síntomas de los días antes de la regla: hinchazón, pechos sensibles, granitos, antojos, irritabilidad o tristeza. Es muy común. Si el ánimo baja tanto que afecta a tu vida o tus relaciones, puede ser trastorno disfórico premenstrual, y tiene tratamiento."],
+    ["¿Cada cuánto debo ir a la ginecóloga?","Para una revisión, más o menos una vez al año o cuando te lo indiquen. Y además siempre que algo de la sección «Mi evaluación» salga en rojo o naranja varias veces."]
+  ];
+  $("faq").innerHTML=FAQ.map(f=>'<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>').join("");
+
+  function renderSettings(){
+    $("vcycle").textContent=ST.cycle; $("vperiod").textContent=ST.period;
+    $("cyclesrc").textContent=ST.autoCycle?"Calculado con tus periodos":"Pon tu número habitual";
+    $("persrc").textContent=ST.autoPer?"Calculado con tus periodos":"Pon tu número habitual";
+    const h=ST.runs.slice(-8).reverse();
+    $("hist").innerHTML=h.length?h.map((r,i,a)=>{
+      const nxt=i>0?a[i-1].start:null;
+      return '<div><span>'+fmt(r.start)+' '+r.start.getFullYear()+'</span><small>'+(diff(r.start,r.end)+1)+(diff(r.start,r.end)?' días':' día')+(nxt?' · ciclo de '+diff(r.start,nxt):'')+'</small></div>';
+    }).join(""):'<div><small>Todavía no has marcado ningún periodo</small></div>';
+  }
+  document.querySelectorAll(".step button").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k, dv=Number(b.dataset.d);
+    if(k==="cycle"){ data.cycle=Math.min(45,Math.max(20,ST.cycle+dv)); data.manualCycle=1; }
+    else { data.period=Math.min(10,Math.max(2,ST.period+dv)); data.manualPeriod=1; }
+    save(); render();
+  });
+
+  // ================= Hoja del día =================
+  let cur=null, tmp=null;
+  function openSheet(k){
+    cur=k; const e=data.days[k]||{};
+    tmp={p:e.p?1:0,n:e.n||"",q:Object.assign({},e.q||{})};
+    const dt=parse(k), m=MAP[k];
+    const t=fmtL(dt); $("stitle").textContent=k===TK?"Hoy, "+t:t.charAt(0).toUpperCase()+t.slice(1);
+    $("smeta").textContent=m?("Día "+m.cd+" del ciclo · Fase "+PH[m.phase].name.toLowerCase()+(m.ovu?" · ovulación prevista":m.fert?" · días fértiles":"")):"Sin datos de ciclo para este día";
+    $("snote").value=tmp.n; syncSheet(); drawSheetQs(); $("smore").open=false;
+    $("back").classList.add("open"); $("sheet").classList.add("open"); $("sheet").scrollTop=0;
+  }
+  function drawSheetQs(){
+    const list=ALLQ.filter(id=>id!=="clots"||tmp.q.flow>=2||tmp.q.clots!==undefined);
+    renderQs($("sqs"),tmp.q,list,(id)=>{ if(id==="flow"&&tmp.q.flow>=2) tmp.p=1; syncSheet(); drawSheetQs(); });
+  }
+  function syncSheet(){ $("stog").classList.toggle("on",!!tmp.p); }
+  function closeSheet(){ $("back").classList.remove("open"); $("sheet").classList.remove("open"); }
+  $("stog").onclick=()=>{ tmp.p=tmp.p?0:1; syncSheet(); };
+  $("scancel").onclick=closeSheet; $("back").onclick=closeSheet;
+  function commit(k,obj){ data.days[k]=obj; if(!obj.p) delete obj.p; cleanDay(k); }
+  $("sok").onclick=()=>{ tmp.n=$("snote").value.trim(); commit(cur,tmp); save(); closeSheet(); render(); };
+  $("sstart").onclick=()=>{
+    const s=parse(cur), len=ST.period;
+    tmp.n=$("snote").value.trim(); tmp.p=1; commit(cur,tmp);
+    for(let i=1;i<len;i++){ const k=key(add(s,i)); if(diff(add(s,i),today)<0) break; const e=data.days[k]||{}; e.p=1; data.days[k]=e; }
+    save(); closeSheet(); view=mk(s.getFullYear(),s.getMonth(),1); render();
+    toast("Periodo marcado. Si duró distinto, toca los días para quitarlos o añadirlos.");
+  };
+
+  $("prev").onclick=()=>{ view=mk(view.getFullYear(),view.getMonth()-1,1); renderCal(); };
+  $("next").onclick=()=>{ view=mk(view.getFullYear(),view.getMonth()+1,1); renderCal(); };
+
+  function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),4000); }
+
+  // ================= Compartir el archivo con los datos dentro =================
+  $("share").onclick=async()=>{
+    const json=JSON.stringify(data).replace(/</g,"\\u003c");
+    const html=SOURCE.replace(/(<script id="datos" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+    const file=new File([html],"mi_ciclo.html",{type:"text/html"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:"Mi ciclo"}); data.lastShare=Date.now(); save(); renderBackup(); return; }catch(e){ if(e&&e.name==="AbortError") return; }
+    }
+    data.lastShare=Date.now(); save(); renderBackup();
+    const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Guardado en Descargas. En WhatsApp: 📎 → Documento → mi_ciclo.html");
+  };
+
+  function renderBackup(){
+    const n=Object.keys(data.days).length;
+    if(!n){ $("backup").innerHTML=""; return; }
+    const d=data.lastShare?diff(mk(...(()=>{const x=new Date(data.lastShare);return [x.getFullYear(),x.getMonth(),x.getDate()];})()),today):null;
+    $("backup").innerHTML=d===null?"Consejo: guarda una copia en tu WhatsApp de vez en cuando, así nunca pierdes tus datos.":
+      (d>=30?"<b>Hace "+d+" días que no guardas una copia.</b> Pulsa el botón para no perder nada.":"Última copia guardada hace "+(d===0?"menos de un día":d+" día"+(d>1?"s":""))+".");
+  }
+  // Recuperar datos de un archivo mi_ciclo.html compartido (se juntan con los que ya hay)
+  $("imp").onclick=()=>$("impfile").click();
+  $("impfile").onchange=()=>{
+    const f=$("impfile").files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const m=/<script id="datos" type="application\/json">([\s\S]*?)<\/script>/.exec(r.result);
+        const d=JSON.parse(m[1]); if(!d||!d.days) throw 0;
+        const n=Object.keys(d.days).length;
+        if(!n){ toast("Esa copia está vacía"); return; }
+        data.days=Object.assign({},d.days,data.days);
+        ["cycle","period","manualCycle","manualPeriod"].forEach(k=>{ if(data[k]===undefined||(!Object.keys(data.days).length)) data[k]=d[k]; });
+        save(); render(); toast("Datos recuperados ("+n+" días) 💜");
+      }catch(e){ toast("Ese archivo no es una copia de Mi ciclo"); }
+    };
+    r.readAsText(f); $("impfile").value="";
+  };
+  // Funcionar sin internet cuando está instalada como app
+  try{ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0) navigator.serviceWorker.register("sw.js"); }catch(e){}
+  const _render=render; render=function(){ _render(); renderBackup(); };
+  render();
+})();
+</script>
+</body>
+</html>
